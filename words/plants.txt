@@ -1,0 +1,27 @@
+# Vegetables and fruit (herbs and nuts included).
+acai,acerola,ackee,acorn squash,alfalfa,almond,amaranth,ambarella,american plum,anise,apple,apricot,arrowroot,artichoke,arugula,asparagus,aubergine,avocado
+bael,bamboo shoot,banana,barberry,basil,bay leaf,bean,bean sprout,beet,beetroot,bell pepper,bergamot,berry,bilberry,bitter melon,bitter gourd,black bean,black currant,blackberry,blackcurrant,blood orange,blueberry,bok choy,boysenberry,brazil nut,breadfruit,broad bean,broccoli,brussels sprout,butter bean,butternut squash
+cabbage,cactus pear,calabash,camu camu,canistel,cantaloupe,cape gooseberry,caper,capsicum,carambola,cardoon,carob,carrot,casaba,cashew,cassava,cauliflower,cayenne,celeriac,celery,chard,chayote,cherimoya,cherry,cherry tomato,chestnut,chickpea,chicory,chili,chilli,chinese cabbage,chive,cilantro,citron,clementine,cloudberry,coconut,collard,coriander,corn,courgette,cowpea,crabapple,cranberry,cress,cucumber,cumin,currant,custard apple
+daikon,damson,dandelion,date,date plum,delicata squash,dewberry,dill,dragon fruit,dragonfruit,drumstick,durian,dasheen,dulse
+edamame,eddoe,eggplant,egg fruit,elderberry,elephant apple,emblic,endive,escarole,eggfruit
+fava bean,feijoa,fennel,fenugreek,fiddlehead,fig,filbert,finger lime,flat bean,fox grape,french bean,frisee
+gac,galangal,galia melon,garbanzo,garden pea,garlic,gherkin,ginger,goji berry,gooseberry,gourd,granadilla,grape,grapefruit,green apple,green bean,green onion,green pepper,greengage,guava,guarana
+habanero,hackberry,haricot bean,hawthorn,hazelnut,heart of palm,honeyberry,honeycrisp,honeydew,horned melon,horse gram,horseradish,huckleberry,hyacinth bean
+iceberg,iceberg lettuce,ice apple,ilama,imbe,indian fig,indian gooseberry,indian plum,italian parsley,ivy gourd
+jabuticaba,jackfruit,jalapeno,jambul,jamun,japanese plum,jicama,jostaberry,jujube,juniper berry,jute leaf,jute mallow
+kabocha,kaffir lime,kai lan,kale,key lime,kidney bean,kiwano,kiwi,kiwifruit,kohlrabi,komatsuna,korean melon,kumara,kumquat
+langsat,lablab,lady finger,ladyfinger,leek,lemon,lemongrass,lentil,lettuce,lima bean,lime,lingonberry,loganberry,longan,loquat,lotus root,lovage,lucuma,lychee,litchi
+macadamia,mace,maize,malanga,mamey,mandarin,mango,mangosteen,manioc,marionberry,marjoram,marrow,medlar,melon,mint,mirabelle,miracle fruit,mizuna,molokhia,mulukhiyah,mulberry,mung bean,mushroom,muskmelon,mustard,mustard greens
+nance,napa cabbage,nashi,navy bean,navel orange,nectarine,neem,nettle,new zealand spinach,noni,nopal,nutmeg
+oca,oil palm,okra,olallieberry,olive,onion,opuntia,orange,oregano,oyster mushroom,oroblanco
+papaya,paprika,parsley,parsnip,passion fruit,passionfruit,pawpaw,pea,peach,peanut,pear,pecan,pepino,pepper,perilla,persimmon,physalis,pine nut,pineapple,pineberry,pinto bean,pistachio,pitahaya,pitaya,plantain,plum,plumcot,pomegranate,pomelo,potato,prickly pear,prune,pumpkin,purslane
+quandong,quararibea,queen apple,quenepa,quince,quinoa
+radicchio,radish,raisin,rambutan,rapini,raspberry,red cabbage,redcurrant,red pepper,rhubarb,rocket,romaine,romanesco,rose apple,rosehip,rosemary,runner bean,rutabaga
+saffron,sage,salak,salsify,santol,sapodilla,sapote,satsuma,savoy cabbage,scallion,seaweed,serviceberry,shallot,shiitake,snap pea,snow pea,sorrel,sour cherry,soursop,soybean,spaghetti squash,spinach,split pea,spring onion,sprout,squash,star apple,star fruit,starfruit,strawberry,sugar apple,sugar beet,sugarcane,sultana,sumac,swede,sweet corn,sweet potato,sweetsop,swiss chard
+tamarillo,tamarind,tangelo,tangerine,taro,tarragon,tatsoi,tayberry,thimbleberry,thyme,tigernut,tindora,tinda,tomatillo,tomato,truffle,turmeric,turnip
+ube,ugli,ugli fruit,uglifruit,umbu,ume,uvaia,urad bean,upland cress,ulluco
+vanilla,velvet apple,velvet bean,vidalia onion,vine leaf,voavanga,valencia orange
+wakame,walnut,wasabi,water chestnut,water spinach,watercress,watermelon,wax apple,wax bean,wax gourd,white currant,white sapote,winter melon,winter squash,wolfberry,wood apple
+ximenia,xigua
+yacon,yam,yam bean,yellow pepper,yellow squash,youngberry,yuca,yuzu,yardlong bean,yellow plum
+zucchini,ziziphus,zaatar,zinfandel grape

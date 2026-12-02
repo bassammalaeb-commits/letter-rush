@@ -1,0 +1,8 @@
+{
+  "name": "letter-rush",
+  "version": "1.0.0",
+  "description": "Multiplayer letter word game for up to 10 players",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

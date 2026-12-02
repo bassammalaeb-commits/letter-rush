@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b3fc4">
+<title>Letter Rush</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: one phone-width column; the letter tile and timer stay on top while typing. */
+:root {
+  --bg: #edf0fb; --card: #ffffff; --ink: #172052; --muted: #59618a; --line: #d3d8ef;
+  --blue: #2b3fc4; --on-blue: #ffffff; --tile: #ffc22e; --tile-edge: #d99a00; --tile-ink: #172052;
+  --good: #11784a; --bad: #c02a3c; --soft: #e2e6fa;
+  --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0e1330; --card: #19204a; --ink: #eef0ff; --muted: #a7aed8; --line: #303a72;
+    --blue: #8c9bff; --on-blue: #0e1330; --good: #5fd9a0; --bad: #ff8794; --soft: #252e65; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 500 16px/1.45 var(--body); }
+main { max-width: 460px; margin: 0 auto; padding-block: calc(20px + env(safe-area-inset-top, 0px)) calc(32px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+section { display: flex; flex-direction: column; gap: 16px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.15; text-wrap: balance; }
+h1 { font-size: 2.6rem; text-align: center; }
+h2 { font-size: 1.6rem; text-align: center; }
+h3 { font-size: 1.1rem; }
+p { margin: 0; }
+.muted { color: var(--muted); text-align: center; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+label { font-weight: 800; font-size: .9rem; display: block; margin-bottom: 4px; }
+input { width: 100%; font: 700 1.1rem var(--body); color: var(--ink); background: var(--bg);
+  border: 2px solid var(--line); border-radius: 12px; padding: 11px 12px; }
+input:focus { outline: none; border-color: var(--blue); }
+input:disabled { opacity: .6; }
+button, .button { font: 700 1.1rem var(--display); border: 2px solid var(--blue); background: var(--blue); color: var(--on-blue);
+  border-radius: 12px; padding: 12px 16px; cursor: pointer; text-align: center; text-decoration: none; display: block; width: 100%; }
+button.plain, .button.plain { background: transparent; color: var(--blue); }
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--tile); outline-offset: 2px; }
+.tiles { display: flex; justify-content: center; gap: 8px; }
+.tile { display: grid; place-items: center; background: var(--tile); color: var(--tile-ink); font-family: var(--display); font-weight: 700;
+  border-radius: 14px; box-shadow: 0 6px 0 var(--tile-edge); }
+.tiles .tile { width: 56px; height: 56px; font-size: 2rem; }
+.tiles .tile:nth-child(odd) { transform: rotate(-5deg); }
+.tiles .tile:nth-child(even) { transform: rotate(5deg); }
+.or { text-align: center; color: var(--muted); font-weight: 800; }
+.code { font: 700 2.4rem var(--display); letter-spacing: .18em; text-align: center; user-select: all; }
+.link { font-size: .85rem; overflow-wrap: anywhere; user-select: all; background: var(--soft); border-radius: 8px; padding: 8px 10px; }
+ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+li { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 9px 12px; background: var(--soft); border-radius: 10px; font-weight: 800; }
+li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+li small { color: var(--muted); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+li.me { box-shadow: inset 0 0 0 2px var(--blue); }
+li.left { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
+.sticky { position: sticky; top: 0; z-index: 2; background: var(--bg); padding-block: calc(8px + env(safe-area-inset-top, 0px)) 10px;
+  display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; align-items: center; }
+.sticky .tile { grid-row: span 2; width: 78px; height: 78px; font-size: 3.2rem; margin-bottom: 6px; }
+.clock { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 800; }
+.clock b { font: 700 2.2rem var(--display); font-variant-numeric: tabular-nums; }
+.bar { height: 12px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 100%; background: var(--blue); }
+.urgent .clock b { color: var(--bad); }
+.urgent .bar i { background: var(--bad); }
+#countNumber { width: 150px; height: 150px; font-size: 5rem; margin: 12vh auto 0; }
+.answer { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; align-items: center; border-top: 1px solid var(--line); padding-top: 8px; }
+.answer span { grid-column: 1; min-width: 0; overflow-wrap: anywhere; }
+.answer .cat { font-size: .78rem; color: var(--muted); font-weight: 700; }
+.answer .word { font-weight: 800; font-size: 1.05rem; }
+.answer .pts { grid-column: 2; grid-row: 1 / span 2; }
+.pts { font: 700 1.15rem var(--display); color: var(--good); }
+.zero .pts, .zero .word { color: var(--bad); }
+.zero .word.struck { text-decoration: line-through; }
+.answer.pending { background: color-mix(in srgb, var(--tile) 22%, transparent); border-radius: 10px; padding: 8px; }
+.pending .pts { color: var(--ink); }
+.choices { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 8px; }
+.choices button { font-size: 1rem; padding: 8px; }
+.cardhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.cardhead h3 { min-width: 0; overflow-wrap: anywhere; }
+#banner { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--bad); color: var(--bg); font-weight: 800; text-align: center;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
+.textbutton { background: none; border: 0; color: var(--muted); font: 700 .95rem var(--body); text-decoration: underline; }
+</style>
+</head>
+<body>
+<main>
+  <section id="home">
+    <div class="tiles" aria-hidden="true"><span class="tile">A</span><span class="tile">B</span><span class="tile">C</span></div>
+    <h1>Letter Rush</h1>
+    <p class="muted">One letter, five words, 60 seconds. Up to 10 players, 10 rounds.</p>
+    <form id="joinForm" class="card" novalidate>
+      <div><label for="name">Your name</label><input id="name" maxlength="20" autocomplete="nickname" autocapitalize="words" enterkeyhint="go"></div>
+      <div id="codeRow"><label for="code">Game code (to join a friend)</label><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"></div>
+      <button type="submit" id="joinBtn">Join game</button>
+      <p class="or" id="orText">or</p>
+      <button type="button" id="createBtn" class="plain">Create a new game</button>
+    </form>
+  </section>
+
+  <section id="lobby" hidden>
+    <h2>Invite your friends</h2>
+    <div class="card">
+      <p class="muted">Game code</p>
+      <p class="code" id="roomCode"></p>
+      <button id="shareBtn">Share invite link</button>
+      <a id="whatsapp" class="button plain" target="_blank" rel="noopener">Send on WhatsApp</a>
+      <button id="copyBtn" class="plain">Copy link</button>
+      <p class="link" id="inviteLink"></p>
+      <p class="muted" id="localHint" hidden>This link only works on this computer. Open the game using the Wi-Fi address shown by the server, then invite.</p>
+    </div>
+    <div class="card"><h3 id="playerCount"></h3><ul id="lobbyPlayers"></ul></div>
+    <button id="startBtn">Start the game</button>
+    <p class="muted" id="waitHost"></p>
+  </section>
+
+  <section id="countdown" hidden>
+    <h2 id="countTitle"></h2>
+    <div class="tile" id="countNumber"></div>
+    <p class="muted">Get ready. The letter appears next.</p>
+  </section>
+
+  <section id="playing" hidden>
+    <div class="sticky" id="timerBox">
+      <div class="tile" id="letter" aria-label="Your letter"></div>
+      <div class="clock"><span id="roundLabel"></span><b id="seconds" role="timer"></b></div>
+      <div class="bar"><i id="barFill"></i></div>
+    </div>
+    <form id="answerForm" class="card" novalidate autocomplete="off"></form>
+    <p class="muted" id="saveNote" aria-live="polite"></p>
+  </section>
+
+  <section id="results" hidden>
+    <h2 id="resultsTitle"></h2>
+    <div class="card"><h3>Scores</h3><ul id="board"></ul></div>
+    <p class="muted" id="judgeHint" aria-live="polite" hidden></p>
+    <div id="answerCards" style="display:flex;flex-direction:column;gap:12px"></div>
+    <button id="nextBtn"></button>
+    <p class="muted" id="waitNext"></p>
+  </section>
+
+  <section id="final" hidden>
+    <div class="tiles" aria-hidden="true"><span class="tile">W</span><span class="tile">I</span><span class="tile">N</span></div>
+    <h2 id="winner"></h2>
+    <div class="card"><h3>Final scores</h3><ul id="finalBoard"></ul></div>
+    <button id="againBtn">Play again</button>
+    <p class="muted" id="waitAgain"></p>
+  </section>
+
+  <p style="margin-top:20px;text-align:center"><button id="leaveBtn" class="textbutton" hidden>Leave game</button></p>
+</main>
+<div id="banner" role="alert" hidden></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const SCREENS = ["home", "lobby", "countdown", "playing", "results", "final"];
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+
+let session = null;   // { code, playerId, token }
+let state = null;
+let deadline = 0;     // local time when the current countdown or round ends
+let pollTimer = null;
+let polling = false;
+let shownScreen = "";
+let renderedKey = "";
+let inputRound = 0;
+let seq = Date.now();
+let dirty = false;
+let saveTimer = null;
+let saving = false;
+let timeUp = false;
+let busy = false;
+
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+async function api(action, body) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 6000);
+  try {
+    const started = performance.now();
+    const res = await fetch("api/" + action, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body), signal: controller.signal,
+    });
+    const data = await res.json();
+    if (!res.ok) { const e = new Error(data.error || "Request failed."); e.status = res.status; throw e; }
+    data.delay = (performance.now() - started) / 2;
+    return data;
+  } finally { clearTimeout(timeout); }
+}
+
+function banner(message, ms) {
+  clearTimeout(banner.timer);
+  $("banner").textContent = message || "";
+  $("banner").hidden = !message;
+  if (message && ms) banner.timer = setTimeout(() => banner(""), ms);
+}
+
+function show(name) {
+  for (const id of SCREENS) $(id).hidden = id !== name;
+  $("leaveBtn").hidden = name === "home";
+  if (shownScreen !== name) { shownScreen = name; window.scrollTo(0, 0); }
+}
+
+function apply(data) {
+  const next = data.state;
+  if (!next || !session || next.code !== session.code) return;
+  // Ignore a slow reply that is older than what is already on screen.
+  if (state && next.rev < state.rev) return;
+  state = next;
+  deadline = performance.now() + Math.max(0, next.msLeft - data.delay);
+  render();
+}
+
+function failed(err) {
+  if (err.status === 401 || err.status === 404) return endSession(err.message);
+  banner(err.status ? err.message : "Connection lost. Reconnecting…", err.status ? 4000 : 0);
+}
+
+async function poll() {
+  clearTimeout(pollTimer);
+  if (!session || polling) return;
+  polling = true;
+  const mine = session;
+  try {
+    const data = await api("state", mine);
+    if (session === mine) {
+      if ($("banner").textContent.startsWith("Connection")) banner("");
+      apply(data);
+      if (dirty) saveAnswers();
+    }
+  } catch (err) { if (session === mine) failed(err); }
+  polling = false;
+  if (session) pollTimer = setTimeout(poll, 1000);
+}
+
+async function act(action, extra) {
+  if (!session || busy) return;
+  busy = true;
+  try { apply(await api(action, { ...session, ...extra })); }
+  catch (err) { failed(err); }
+  busy = false;
+}
+
+function beginSession(data, code) {
+  session = { code, playerId: data.playerId, token: data.token };
+  store.set("letterrush:" + code, JSON.stringify(session));
+  history.replaceState(null, "", "?room=" + code);
+  state = null; renderedKey = ""; inputRound = 0;
+  banner("");
+  apply(data);
+  poll();
+}
+
+function endSession(message) {
+  if (session) store.del("letterrush:" + session.code);
+  session = null; state = null;
+  clearTimeout(pollTimer);
+  history.replaceState(null, "", location.pathname);
+  setupHome("");
+  show("home");
+  banner(message, 5000);
+}
+
+function setupHome(invitedCode) {
+  $("code").value = invitedCode;
+  $("codeRow").hidden = Boolean(invitedCode);
+  $("orText").hidden = Boolean(invitedCode);
+  $("createBtn").hidden = Boolean(invitedCode);
+  $("joinBtn").textContent = invitedCode ? "Join game " + invitedCode : "Join game";
+  $("name").value = store.get("letterrush:name") || "";
+}
+
+async function enter(action) {
+  const name = $("name").value.trim();
+  const code = $("code").value.trim().toUpperCase();
+  if (!name) { banner("Enter your name first.", 3000); $("name").focus(); return; }
+  if (action === "join" && !code) { banner("Enter the game code, or create a new game.", 3000); $("code").focus(); return; }
+  if (busy) return;
+  busy = true;
+  try {
+    const data = await api(action, { name, code });
+    store.set("letterrush:name", name);
+    beginSession(data, data.state.code);
+  } catch (err) {
+    banner(err.status ? err.message : "Can't reach the game server. Check your connection.", 5000);
+    if (err.status === 404) setupHome("");
+  }
+  busy = false;
+}
+
+function playerList(target, players, showScore) {
+  const rows = players.map((p) => {
+    const li = el("li", undefined, p.id === state.you ? "me" : "");
+    const tags = [p.id === state.you ? "you" : "", p.id === state.hostId ? "host" : "",
+      p.left ? "left" : p.online ? "" : "offline"].filter(Boolean);
+    if (p.left) li.classList.add("left");
+    const label = el("span", p.name + " ");
+    if (tags.length) label.append(el("small", "(" + tags.join(", ") + ")"));
+    li.append(label);
+    if (showScore) li.append(el("small", p.score + " pts"));
+    return li;
+  });
+  target.replaceChildren(...rows);
+}
+
+const ranked = () => [...state.players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+
+function buildInputs() {
+  const fields = state.categories.map((category, i) => {
+    const wrap = el("div");
+    const label = el("label", category);
+    label.htmlFor = "a" + i;
+    const input = el("input");
+    Object.assign(input, { id: "a" + i, maxLength: 30, autocomplete: "off", spellcheck: false });
+    input.setAttribute("autocorrect", "off");
+    input.setAttribute("autocapitalize", "words");
+    input.setAttribute("enterkeyhint", i < state.categories.length - 1 ? "next" : "done");
+    input.value = state.myAnswers?.[i] || "";
+    input.addEventListener("input", () => { dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(saveAnswers, 300); });
+    input.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      const next = $("a" + (i + 1));
+      if (next) next.focus(); else input.blur();
+    });
+    wrap.append(label, input);
+    return wrap;
+  });
+  $("answerForm").replaceChildren(...fields);
+}
+
+async function saveAnswers() {
+  if (!session || !state || saving || state.phase !== "playing" || inputRound !== state.round) return;
+  saving = true;
+  dirty = false;
+  const answers = state.categories.map((_, i) => $("a" + i).value);
+  try {
+    apply(await api("answers", { ...session, round: inputRound, answers, seq: ++seq }));
+    if (!timeUp) $("saveNote").textContent = "Saved. Your answers are sent automatically.";
+  } catch (err) {
+    dirty = true;
+    $("saveNote").textContent = "Not saved yet. Trying again…";
+  }
+  saving = false;
+  if (dirty) { clearTimeout(saveTimer); saveTimer = setTimeout(saveAnswers, 400); }
+}
+
+function render() {
+  const s = state;
+  const isHost = s.you === s.hostId;
+  const hostName = s.players.find((p) => p.id === s.hostId)?.name || "the host";
+  show(s.phase);
+
+  if (s.phase === "lobby") {
+    const url = location.origin + location.pathname + "?room=" + s.code;
+    $("roomCode").textContent = s.code;
+    $("inviteLink").textContent = url;
+    $("whatsapp").href = "https://wa.me/?text=" + encodeURIComponent("Play Letter Rush with me: " + url);
+    $("shareBtn").hidden = !navigator.share;
+    $("localHint").hidden = !["localhost", "127.0.0.1"].includes(location.hostname);
+    $("playerCount").textContent = `Players ${s.players.length} of ${s.maxPlayers}`;
+    playerList($("lobbyPlayers"), s.players, false);
+    $("startBtn").hidden = !isHost;
+    $("waitHost").textContent = isHost ? "Start when everyone has joined." : `Waiting for ${hostName} to start.`;
+  }
+
+  if (s.phase === "countdown") $("countTitle").textContent = `Round ${s.round} of ${s.totalRounds}`;
+
+  if (s.phase === "playing") {
+    $("letter").textContent = s.letter;
+    $("roundLabel").textContent = `Round ${s.round} of ${s.totalRounds}`;
+    if (inputRound !== s.round) {
+      inputRound = s.round; timeUp = false; dirty = false;
+      buildInputs();
+      $("saveNote").textContent = `Use real words that start with ${s.letter}.`;
+      $("a0").focus();
+    }
+  }
+
+  // Results and final screens are only redrawn when something changes.
+  const key = [s.phase, s.round, s.rev, s.players.map((p) => p.online).join()].join("|");
+  if (key !== renderedKey) {
+    renderedKey = key;
+    if (s.phase === "results") renderResults(isHost, hostName);
+    if (s.phase === "final") renderFinal(isHost, hostName);
+  }
+  updateClock();
+}
+
+function renderResults(isHost, hostName) {
+  const s = state;
+  const last = s.round >= s.totalRounds;
+  $("resultsTitle").textContent = `Round ${s.round} results: letter ${s.letter}`;
+  playerList($("board"), ranked(), true);
+  const waiting = s.results.flatMap((r) => r.answers).filter((a) => a.status === "pending").length;
+  const count = waiting === 1 ? "1 answer" : waiting + " answers";
+  // Your own card comes first. The order stays put while the host is deciding.
+  const rows = [...s.results].sort((a, b) => (b.id === s.you) - (a.id === s.you));
+  const cards = rows.map((row) => {
+    const card = el("article", undefined, "card");
+    const head = el("div", undefined, "cardhead");
+    head.append(el("h3", row.id === s.you ? row.name + " (you)" : row.name), el("span", "+" + row.points, "pts"));
+    card.append(head);
+    row.answers.forEach((a, i) => {
+      const kind = a.points ? "" : a.status === "pending" ? " pending" : " zero";
+      const line = el("div", undefined, "answer" + kind);
+      const note = { wrong: " · wrong letter", short: " · too short", pending: " · waiting for host",
+        approved: " · approved by host", rejected: " · rejected by host" }[a.status] || "";
+      const side = el("span", a.status === "pending" ? "?" : a.points ? "+" + a.points : "0", "pts");
+      line.append(el("span", s.categories[i] + note, "cat"), el("span", a.text || "No answer", a.status === "rejected" ? "word struck" : "word"), side);
+      if (isHost && ["pending", "approved", "rejected"].includes(a.status)) {
+        const choices = el("div", undefined, "choices");
+        for (const [label, approve, chosen] of [["Approve", true, "approved"], ["Reject", false, "rejected"]]) {
+          const b = el("button", label, a.status === chosen ? "" : "plain");
+          b.type = "button";
+          b.setAttribute("aria-pressed", a.status === chosen);
+          b.setAttribute("aria-label", `${label} ${a.text} from ${row.name}`);
+          b.addEventListener("click", () => decide(s.round, row.id, i, approve));
+          choices.append(b);
+        }
+        line.append(choices);
+      }
+      card.append(line);
+    });
+    return card;
+  });
+  $("answerCards").replaceChildren(...cards);
+  $("judgeHint").textContent = !isHost ? (waiting ? `${hostName} is checking ${count}.` : "")
+    : waiting ? `Approve or reject ${count} marked "waiting for host".` : "All answers are checked.";
+  $("judgeHint").hidden = !$("judgeHint").textContent;
+  $("nextBtn").hidden = !isHost;
+  $("nextBtn").disabled = waiting > 0;
+  $("nextBtn").textContent = last ? "Show final scores" : `Start round ${s.round + 1}`;
+  $("waitNext").textContent = isHost || waiting ? "" : `Waiting for ${hostName} to ${last ? "show the final scores" : "start the next round"}.`;
+}
+
+// Sent without the "busy" lock so that quick taps on different answers all arrive.
+async function decide(round, targetId, field, approve) {
+  if (!session) return;
+  try { apply(await api("judge", { ...session, round, targetId, field, approve })); }
+  catch (err) { failed(err); }
+}
+
+function renderFinal(isHost, hostName) {
+  const list = ranked();
+  // Players who left stay in the list, and the winner is picked from those who finished.
+  const finished = list.filter((p) => !p.left);
+  const best = finished[0]?.score ?? 0;
+  const winners = finished.filter((p) => p.score === best).map((p) => p.name);
+  $("winner").textContent = winners.length > 1 ? `It's a tie: ${winners.join(" and ")}` : `${winners[0]} wins with ${best} points`;
+  playerList($("finalBoard"), list, true);
+  $("againBtn").hidden = !isHost;
+  $("waitAgain").textContent = isHost ? "" : `Waiting for ${hostName} to start a new game.`;
+}
+
+function updateClock() {
+  if (!state) return;
+  const left = Math.max(0, deadline - performance.now());
+  if (state.phase === "countdown") $("countNumber").textContent = Math.max(1, Math.ceil(left / 1000));
+  if (state.phase !== "playing" || inputRound !== state.round) return;
+  $("seconds").textContent = Math.ceil(left / 1000) + "s";
+  $("barFill").style.width = (100 * left / (state.roundSeconds * 1000)) + "%";
+  $("timerBox").classList.toggle("urgent", left <= 10000);
+  if (left <= 0 && !timeUp) {
+    timeUp = true;
+    clearTimeout(saveTimer);
+    dirty = true;
+    saveAnswers();
+    for (const input of $("answerForm").querySelectorAll("input")) input.disabled = true;
+    $("saveNote").textContent = "Time's up. Collecting everyone's answers…";
+  }
+}
+
+$("joinForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  enter("join");
+});
+$("createBtn").addEventListener("click", () => enter("create"));
+$("answerForm").addEventListener("submit", (e) => e.preventDefault());
+$("startBtn").addEventListener("click", () => act("start"));
+$("againBtn").addEventListener("click", () => act("start"));
+$("nextBtn").addEventListener("click", () => act("next", { round: state.round }));
+$("shareBtn").addEventListener("click", () => {
+  navigator.share({ title: "Letter Rush", text: "Play Letter Rush with me", url: $("inviteLink").textContent }).catch(() => {});
+});
+$("copyBtn").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("inviteLink").textContent); banner("Link copied.", 2000); }
+  catch {
+    getSelection().selectAllChildren($("inviteLink"));
+    banner("Link selected. Copy it from the menu.", 3000);
+  }
+});
+$("leaveBtn").addEventListener("click", () => {
+  // Two taps, so a stray touch does not remove anyone from the game.
+  const button = $("leaveBtn");
+  if (button.dataset.armed !== "1") {
+    button.dataset.armed = "1"; button.textContent = "Tap again to leave";
+    setTimeout(() => { button.dataset.armed = ""; button.textContent = "Leave game"; }, 3000);
+    return;
+  }
+  button.dataset.armed = ""; button.textContent = "Leave game";
+  api("leave", session).catch(() => {});
+  endSession("");
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) return poll();
+  if (dirty) saveAnswers(); // send right away if the player switches apps
+});
+setInterval(updateClock, 200);
+
+(function boot() {
+  const code = (new URLSearchParams(location.search).get("room") || "").toUpperCase().slice(0, 5);
+  setupHome(code);
+  const saved = code && store.get("letterrush:" + code);
+  if (saved) {
+    try { session = JSON.parse(saved); poll(); return; } catch { session = null; }
+  }
+  show("home");
+})();
+</script>
+</body>
+</html>
